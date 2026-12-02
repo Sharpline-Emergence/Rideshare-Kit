@@ -92,6 +92,11 @@ footer a{color:#F7F6F2}
   ]
 }
 </script>
+<style id="price-pop">
+.price-now{display:inline-block;background:#F5C518;color:#16191F;font-weight:800;padding:2px 8px;border-radius:6px;animation:pricePulse 2.4s ease-in-out infinite}
+@keyframes pricePulse{0%,60%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,197,24,0)}30%{transform:scale(1.12);box-shadow:0 0 0 6px rgba(245,197,24,.35)}}
+@media (prefers-reduced-motion:reduce){.price-now{animation:none}}
+</style>
 </head>
 <body>
 <div class="wrap" id="top">
@@ -105,7 +110,7 @@ footer a{color:#F7F6F2}
 <nav>
 <a href="resources.html">Free Driver Resources</a>
 <a href="mileage.html">Free mileage log</a>
-<a href="./#reserve" class="btn" aria-label="Reserve the founding price: C$29 instead of C$49, until December 15">Reserve <s style="font-weight:500;color:#6B7280">C$49</s> C$29<span class="until"> until Dec 15</span></a>
+<a href="./#reserve" class="btn" aria-label="Reserve the founding price: C$29 instead of C$49, until December 15">Reserve <s style="font-weight:500;color:#6B7280">C$49</s> <span class="price-now">C$29</span><span class="until"> until Dec 15</span></a>
 </nav>
 </header>
 </div>
