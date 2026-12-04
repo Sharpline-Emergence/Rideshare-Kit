@@ -104,7 +104,7 @@ a{color:#16191F}a:hover{color:#4A5260}
 <a href="#reserve" style="background: #F5C518; color: #16191F; font-weight: 700; font-size: 17px; text-decoration: none; padding: 16px 26px; border-radius: 12px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Reserve the C$29 founding price</a>
 <a href="#inside" style="font-weight: 600; font-size: 16px; padding: 14px 8px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Compare free vs. full kit</a>
 </div>
-<p style="margin: 0; font-size: 14px; color: #4A5260">Full kit launches December 15. Founding price C$29 (C$49 at launch), GST/HST included. Nothing to pay today.</p>
+<p style="margin: 0; font-size: 14px; color: #4A5260">Full kit launches December 15. Founding price C$29 (C$49 at launch), GST/HST included. Nothing to pay today<span class="paynow-only" style="display: none"> unless you want to</span>.</p>
 </div>
 
 <div class="hero-visual" aria-label="Example: a shift log on a phone working out an 82% business-use percentage and a $6,240.20 vehicle claim">
@@ -162,13 +162,27 @@ a{color:#16191F}a:hover{color:#4A5260}
 <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
 <p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #4A5260">Founding drivers</p>
 <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 44px; line-height: 1.1; letter-spacing: -0.01em">Reserve your C$29 founding price</h2>
-<p style="margin: 0; font-size: 18px; color: #3A414D">The full kit launches December 15 at C$49. Reserve now with your name and email and you’ll pay C$29. No card needed, nothing to pay today.</p>
+<p style="margin: 0; font-size: 18px; color: #3A414D">The full kit launches December 15 at C$49. Reserve now with your name and email and you’ll pay C$29. Reserving is free, no card needed.<span class="paynow-only" style="display: none"> Rather be done with it? You can pay now instead.</span></p>
 <div style="display: flex; flex-direction: column; gap: 10px">
 <div style="display: flex; gap: 12px; align-items: flex-start"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F6B45" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 3px"><path d="M5 12l5 5L20 7"></path></svg><span><strong>Everything in the full kit:</strong> GST/HST return worksheet, expense tracker, T2125 summary and accountant hand-off</span></div>
 <div style="display: flex; gap: 12px; align-items: flex-start"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F6B45" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 3px"><path d="M5 12l5 5L20 7"></path></svg><span>GST provinces and HST provinces both covered (not Quebec yet)</span></div>
 <div style="display: flex; gap: 12px; align-items: flex-start"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F6B45" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 3px"><path d="M5 12l5 5L20 7"></path></svg><span>One-time purchase, free updates for the 2026 and 2027 tax years, 30-day money-back guarantee</span></div>
 <div style="display: flex; gap: 12px; align-items: flex-start"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F6B45" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 3px"><path d="M5 12l5 5L20 7"></path></svg><span><strong>Want to test it free?</strong> We’re picking 6 drivers to use the kit before launch. Tick the beta box in the form.</span></div>
 </div>
+<!-- PayPal "Pay now" option. To switch it on: paste your PayPal payment link
+     (PayPal > Pay & Get Paid > Create Payment Links and Buttons) in place of PASTE_PAYPAL_LINK_HERE below.
+     Until you do, this box stays hidden. -->
+<div id="paynow" style="display: none; background: #FFFFFF; border: 1px solid #DEDBD2; border-radius: 14px; padding: 20px; flex-direction: column; gap: 10px; margin-top: 6px">
+<p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #4A5260">Or pay now and you’re done</p>
+<p style="margin: 0; font-size: 16px; color: #3A414D">Pay the C$29 founding price today (GST/HST included). Your kit arrives by email on December 15, sent to the email on your PayPal account. Pay with PayPal or a debit or credit card. 30-day money-back guarantee.</p>
+<a id="paynow-btn" href="PASTE_PAYPAL_LINK_HERE" rel="noopener" style="align-self: flex-start; background: #16191F; color: #FFFFFF; font-weight: 700; font-size: 17px; text-decoration: none; padding: 14px 22px; border-radius: 12px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center">Pay C$29 now with PayPal →</a>
+</div>
+<script>
+(function () { // shows the Pay now box only once a real PayPal link is pasted in
+  var b = document.getElementById('paynow-btn');
+  if (b && b.getAttribute('href').indexOf('paypal.com') !== -1) { document.getElementById('paynow').style.display = 'flex'; document.querySelectorAll('.paynow-only').forEach(function (e) { e.style.display = 'inline'; }); }
+})();
+</script>
 </div>
 
 <!-- Formspree: Formspree form: Rideshare-kit (xkolnkyg) -->
