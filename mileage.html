@@ -209,11 +209,11 @@ details summary{cursor:pointer;font-weight:600}
         <tr><td>T2125 year-end summary</td><td class="c n">–</td><td class="c y kit">✓</td></tr>
         <tr><td>Check against your Uber/Lyft annual summary</td><td class="c n">–</td><td class="c y kit">✓</td></tr>
         <tr><td>One-page accountant hand-off</td><td class="c n">–</td><td class="c y kit">✓</td></tr>
-        <tr class="price"><td>Price</td><td class="c">Free</td><td class="c kit">C$29<br><span class="sm">founding price<br>(C$49 from Dec. 16)</span></td></tr>
+        <tr class="price"><td>Price</td><td class="c">Free</td><td class="c kit">C$49<br><span class="sm">one-time purchase</span></td></tr>
       </tbody>
     </table>
-    <a class="btn full" href="./#reserve" style="margin-top:16px">Lock in the C$29 founding price</a>
-    <p class="small" style="margin:8px 0 0;text-align:center">GST/HST included. C$29 until Tuesday, Dec. 15 at 11:59 pm PT. C$49 from Wednesday, Dec. 16.</p>
+    <a class="btn full" href="./#reserve" style="margin-top:16px">Buy the full kit – C$49</a>
+    <p class="small" style="margin:8px 0 0;text-align:center">GST/HST included. One-time purchase, 30-day money-back guarantee.</p>
   </section>
 
   <!-- Email sign-up -->
@@ -231,7 +231,7 @@ details summary{cursor:pointer;font-weight:600}
           <label for="email">Email</label>
           <input id="email" name="email" type="email" required autocomplete="email">
         </div>
-        <label class="check"><input type="checkbox" name="consent_email" value="Yes" required><span>Yes, email me about the Rideshare Tax Kit, including my founding price when it launches. I can unsubscribe at any time.</span></label>
+        <label class="check"><input type="checkbox" name="consent_email" value="Yes" required><span>Yes, email me about the Rideshare Tax Kit. I can unsubscribe at any time.</span></label>
         <button type="submit" id="signup-btn" class="btn full">Send me the free checklist</button>
         <p id="signup-msg" class="msg err" role="alert"></p>
         <p class="small" style="margin:0;text-align:center">Free. Your mileage log is never sent anywhere. Sent by Sharpline Emergence Ltd. · <a href="privacy.html">Privacy Policy</a></p>
@@ -282,7 +282,7 @@ details summary{cursor:pointer;font-weight:600}
 /* ===== Settings: same Formspree form and Supabase list as the landing page ===== */
 var SUPABASE_URL = 'https://pvpmjmalwjzqehqbvinp.supabase.co';
 var SUPABASE_KEY = 'sb_publishable_y-M5GWJJZCnAdCIOcKCMZw_EkzbqHIg'; // publishable key: safe in a web page
-var CONSENT_TEXT = 'Yes, email me about the Rideshare Tax Kit, including my founding price when it launches. I can unsubscribe at any time.';
+var CONSENT_TEXT = 'Yes, email me about the Rideshare Tax Kit. I can unsubscribe at any time.';
 var FREE_SHIFTS = 10;          // shifts allowed before the email unlock is required
 var BACKUP_NUDGE_AFTER = 10;   // shifts logged before the "back up your log" box appears
 var STORE_KEY = 'rtk_mileage_v1';
