@@ -2,7 +2,9 @@
    - Up to Dec 31, 2026: "coming up" wording. Jan 1 to 31, 2027: "do it now" wording. Feb 1 on: never shows.
    - Before Jan 1 it also offers "Email me a reminder". Sign-ups go to Formspree (emails you) and Supabase
      (rtk_reservations, source starting with 'odo-reminder'). YOU send the actual reminder email on Jan 1.
-   - Once closed it stays closed on that device, then appears one more time from Jan 1.
+   - Before Jan 1 it appears on EVERY visit, even if it was closed last time. Closing it only keeps it
+     closed while the person clicks around the site; a refresh or a new visit brings it back.
+   - From Jan 1 it appears until closed once on that device.
    - Hidden once the driver has entered their 2027 starting odometer in the mileage log.
    - To see it again after closing it, add ?odometer=preview to the page address.
    - To remove it, delete the odometer-reminder.js line near the bottom of index.html and mileage.html. */
@@ -19,11 +21,19 @@
   var isJan = now >= new Date(2027, 0, 1), isDay = isJan && now.getDate() === 1;
   var KEY = 'rtk_odo_reminder_' + (isJan ? 'jan' : 'before');
   var preview = /[?&]odometer=preview/.test(location.search);
+  var signedUp = false;
+  try { signedUp = !isJan && !!localStorage.getItem('rtk_odo_signed_up'); } catch (e) {}
   if (!preview) {
     try {
-      if (localStorage.getItem(KEY)) return;
-      var log = JSON.parse(localStorage.getItem('rtk_mileage_v1') || 'null');
-      if (log && log.odo && log.odo['2027'] && log.odo['2027'].start != null) return;
+      if (isJan) {
+        if (localStorage.getItem(KEY)) return;
+        var log = JSON.parse(localStorage.getItem('rtk_mileage_v1') || 'null');
+        if (log && log.odo && log.odo['2027'] && log.odo['2027'].start != null) return;
+      } else {
+        var nav = (performance.getEntriesByType('navigation')[0] || {}).type;
+        var fromOwnPage = document.referrer.indexOf(location.origin + '/') === 0;
+        if (sessionStorage.getItem(KEY) && fromOwnPage && nav !== 'reload') return;
+      }
     } catch (e) {}
   }
 
@@ -80,7 +90,7 @@
   d.innerHTML = '<div class="box"><svg class="cam" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#F5C518" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>' +
     '<div class="body"><p class="t">' + title + '</p><p class="d">' + text + '</p>' +
     (isJan ? '<a class="go" href="' + href + '">' + button + '</a>' :
-      '<div class="acts"><button type="button" class="ask">Email me a reminder</button>' + (onLog ? '' : '<a class="go alt" href="' + href + '">' + button + '</a>') + '</div>' +
+      '<div class="acts">' + (signedUp ? '<span>You’re on the reminder list ✓</span>' : '<button type="button" class="ask">Email me a reminder</button>') + (onLog ? '' : '<a class="go alt" href="' + href + '">' + button + '</a>') + '</div>' +
       '<form hidden novalidate><input type="text" name="_gotcha" hidden tabindex="-1" autocomplete="off">' +
       '<label>First name<input type="text" name="first_name" required maxlength="80" autocomplete="given-name"></label>' +
       '<label>Email<input type="email" name="email" required maxlength="254" autocomplete="email"></label>' +
@@ -94,7 +104,7 @@
 
   function close() {
     d.classList.remove('in');
-    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    try { (isJan ? localStorage : sessionStorage).setItem(KEY, '1'); } catch (e) {}
     document.removeEventListener('keydown', esc);
   }
   function esc(e) { if (e.key === 'Escape') close(); }
@@ -109,7 +119,7 @@
   var form = d.querySelector('form');
   if (form) {
     var err = form.querySelector('.err'), send = form.querySelector('[type=submit]');
-    d.querySelector('.ask').addEventListener('click', function () {
+    if (!signedUp) d.querySelector('.ask').addEventListener('click', function () {
       d.querySelector('.acts').hidden = true; form.hidden = false; form.elements.first_name.focus();
     });
     form.addEventListener('submit', function (e) {
@@ -141,7 +151,7 @@
         var done = d.querySelector('.done');
         done.textContent = 'You’re on the list, ' + name + '. Watch for our email on January 1.';
         done.hidden = false;
-        try { localStorage.setItem(KEY, '1'); } catch (e2) {}
+        try { localStorage.setItem('rtk_odo_signed_up', '1'); } catch (e2) {}
       });
     });
   }
