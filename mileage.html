@@ -331,8 +331,9 @@ $('shift-form').addEventListener('submit', function (e) {
   render();
 });
 
-/* ===== Usage counter: one anonymous ping per phone when a driver logs their 1st shift, and again at their 5th.
-   Shows up in rtk_visits as page 'tracker-shift1' / 'tracker-shift5'. No personal data, no km figures.
+/* ===== Usage counter: one anonymous ping per phone when a driver logs their 1st shift, again at their 5th,
+   and when they first enter an odometer reading for the year.
+   Shows up in rtk_visits as page 'tracker-shift1' / 'tracker-shift5' / 'tracker-odo'. No personal data, no km figures.
    Skipped on your own devices (?owner=1) and for bots. ===== */
 function usagePing(event) {
   try {
@@ -361,6 +362,7 @@ function usagePing(event) {
     data.odo[y] = data.odo[y] || {};
     data.odo[y][id === 'o-start' ? 'start' : 'latest'] = v;
     save(); render();
+    if (v > 0) usagePing('odo'); // counts that a reading was entered, never the number
   });
 });
 $('year').addEventListener('change', function () { $('year').dataset.pick = $('year').value; render(); });
