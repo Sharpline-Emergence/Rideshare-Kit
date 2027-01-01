@@ -15,6 +15,10 @@
     if (box) { box.scrollIntoView({ block: 'center' }); box.focus({ preventScroll: true }); }
   }
   if (location.hash === '#o-start') window.addEventListener('load', function () { setTimeout(showBox, 50); });
+  // The January 1 Facebook posts link to ?src=fb-jan1: take those visitors to the box too, unless they've already filled it in
+  else if (new URLSearchParams(location.search).get('src') === 'fb-jan1') window.addEventListener('load', function () {
+    setTimeout(function () { var box = document.getElementById('o-start'); if (box && !box.value) showBox(); }, 50);
+  });
 
   var now = new Date();
   if (now >= new Date(2027, 1, 1)) return;

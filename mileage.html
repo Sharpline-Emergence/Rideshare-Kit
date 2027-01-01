@@ -573,7 +573,8 @@ render();
       if (!timer && !seen) timer = setTimeout(function () { seen = true; send(); }, 3000);
     }
     function onAction() { acted = true; send(); }
-    ['scroll', 'pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { addEventListener(ev, onAction, { passive: true, once: true }); });
+    // 'wheel', not 'scroll': the page scrolls itself to the Jan 1 box for some links, and that must not count as a person
+    ['wheel', 'pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { addEventListener(ev, onAction, { passive: true, once: true }); });
     document.addEventListener('visibilitychange', onScreen);
     document.addEventListener('prerenderingchange', onScreen);
     onScreen();
