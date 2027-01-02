@@ -103,19 +103,45 @@ details summary{cursor:pointer;font-weight:600}
   <section style="padding-top:22px">
     <p class="eyebrow">Free · for Uber &amp; Lyft drivers, self-employed taxi drivers &amp; chauffeurs in Canada</p>
     <h1>Free rideshare mileage log</h1>
-    <p class="muted" style="margin:0">Enter two odometer numbers each shift. It adds up your business kilometres and works out your <strong>business-use percentage</strong>, the number every vehicle claim depends on. No app, no account. Your log stays on this phone. Free to use; after your first 10 shifts we’ll ask for your name and email to keep logging. None of your existing data will be lost.</p>
+    <p class="muted" style="margin:0">Track your work kilometres and see your <strong>business-use percentage</strong>, the number every vehicle claim depends on. No app, no account.</p>
   </section>
 
-  <!-- Home-screen tip: shown until dismissed -->
-  <div id="tip" class="card yellow">
-    <h2 style="font-size:19px">Do this first: add it to your home screen</h2>
-    <p style="margin:8px 0 0;font-size:15px"><strong>iPhone:</strong> in Safari, tap the Share button, then <em>Add to Home Screen</em>. <strong>Android:</strong> in Chrome, tap the ⋮ menu, then <em>Add to Home screen</em>.</p>
-    <p style="margin:8px 0 0;font-size:15px">Then always open it from that icon. On iPhones, the home-screen version keeps its own log, separate from Safari, and it’s far less likely to be cleared.</p>
-    <button type="button" class="linkbtn" id="tip-close">Got it, hide this</button>
-  </div>
+  <!-- First visit: one odometer reading starts the log. Hidden once anything is saved. -->
+  <section id="quick" class="card hidden">
+    <h2>What’s your odometer reading?</h2>
+    <form id="quick-form" class="grid" style="margin-top:14px" novalidate>
+      <div>
+        <label for="q-date">Date</label>
+        <input id="q-date" type="date" required>
+      </div>
+      <div>
+        <label for="q-odo">Odometer (km)</label>
+        <input id="q-odo" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 84210" required aria-describedby="quick-msg">
+      </div>
+      <p id="quick-msg" class="msg err" role="alert" style="margin:0"></p>
+      <button class="btn full" type="submit">Save my reading</button>
+    </form>
+    <p class="small" style="margin:12px 0 0">Saved on this phone only. Free for your first 10 shifts, then we ask for your name and email to keep logging. None of your existing data will be lost.</p>
+  </section>
+
+  <!-- A start reading is saved and waiting for its end reading -->
+  <p id="log-msg" class="msg ok" role="status"></p>
+  <section id="finish" class="card hidden">
+    <h2 id="finish-title">Driving for work that day?</h2>
+    <p id="finish-info" class="muted" style="margin:8px 0 14px;font-size:16px"></p>
+    <form id="finish-form" class="grid" novalidate>
+      <div>
+        <label for="f-end">End odometer (km)</label>
+        <input id="f-end" type="number" inputmode="numeric" min="0" step="1" required aria-describedby="finish-msg">
+      </div>
+      <p id="finish-msg" class="msg err" role="alert" style="margin:0"></p>
+      <button class="btn full" type="submit">Finish shift</button>
+    </form>
+    <button type="button" class="linkbtn" id="finish-skip">I wasn’t driving for work</button>
+  </section>
 
   <!-- Log a shift -->
-  <section class="card">
+  <section id="log-card" class="card">
     <h2>Log a shift</h2>
     <form id="shift-form" class="grid" style="margin-top:14px" novalidate>
       <div>
@@ -128,8 +154,8 @@ details summary{cursor:pointer;font-weight:600}
           <input id="s-start" type="number" inputmode="numeric" min="0" step="1" required>
         </div>
         <div>
-          <label for="s-end">End odometer (km)</label>
-          <input id="s-end" type="number" inputmode="numeric" min="0" step="1" required>
+          <label for="s-end">End odometer (km) <span class="small" style="font-weight:400">(or add it after your shift)</span></label>
+          <input id="s-end" type="number" inputmode="numeric" min="0" step="1">
         </div>
       </div>
       <div>
@@ -146,6 +172,14 @@ details summary{cursor:pointer;font-weight:600}
       <a class="btn full" href="#signup" id="gate-btn">Unlock my mileage log</a>
     </div>
   </section>
+
+  <!-- Home-screen tip: shown once something is saved, until dismissed -->
+  <div id="tip" class="card yellow hidden">
+    <h2 style="font-size:19px">Make it easy to find again</h2>
+    <p style="margin:8px 0 0;font-size:15px">Add this page to your home screen. <strong>iPhone:</strong> in Safari, tap the Share button, then <em>Add to Home Screen</em>. <strong>Android:</strong> in Chrome, tap the ⋮ menu, then <em>Add to Home screen</em>.</p>
+    <p style="margin:8px 0 0;font-size:15px">On iPhone, the icon keeps its own log, separate from Safari. Enter your reading there once more, then always open it from the icon.</p>
+    <button type="button" class="linkbtn" id="tip-close">Got it, hide this</button>
+  </div>
 
   <!-- Backup nudge: appears after 10 shifts if no recent backup -->
   <section id="backup-nudge" class="card yellow hidden">
@@ -289,7 +323,7 @@ var STORE_KEY = 'rtk_mileage_v1';
 
 /* ===== Saved data (lives only in this browser) ===== */
 var data = load();
-function blank() { return { shifts: [], odo: {}, signedUp: false, nudgeHiddenAt: 0, lastExport: 0, tipHidden: false }; }
+function blank() { return { shifts: [], odo: {}, open: null, signedUp: false, nudgeHiddenAt: 0, lastExport: 0, tipHidden: false }; }
 function load() {
   try { var d = JSON.parse(localStorage.getItem(STORE_KEY)); if (d && d.shifts) return Object.assign(blank(), d); } catch (e) {}
   return blank();
@@ -312,28 +346,89 @@ function sortShifts() { data.shifts.sort(function (a, b) { return a.date < b.dat
 
 /* ===== Log a shift ===== */
 $('s-date').value = today();
+// Adds a finished shift. Returns an error message, or '' once it is saved.
+function shiftError(start, end) {
+  if (end <= start) return 'End odometer must be higher than start (' + fmt(start) + ').';
+  if (end - start > 1500) return 'That’s over 1,500 km in one shift. Check the numbers.';
+  return '';
+}
+function addShift(date, start, end, note) {
+  var was = data.open;
+  data.shifts.push({ id: Date.now().toString(36), date: date, start: start, end: end, note: note });
+  data.open = null;
+  sortShifts();
+  if (!save()) { data = load(); data.open = was; render(); return false; }
+  usagePing();
+  $('s-start').placeholder = 'Last end: ' + end;
+  $('year').dataset.pick = date.slice(0, 4);
+  return true;
+}
 $('shift-form').addEventListener('submit', function (e) {
   e.preventDefault();
   var date = $('s-date').value, start = Number($('s-start').value), end = Number($('s-end').value), note = $('s-note').value.trim();
   if (isLocked()) { render(); return; }
   if (!date) return flash('shift-msg', 'Pick the shift date.', true);
-  if (!$('s-start').value || !$('s-end').value) return flash('shift-msg', 'Enter both odometer readings.', true);
-  if (end <= start) return flash('shift-msg', 'End odometer must be higher than start.', true);
-  if (end - start > 1500) return flash('shift-msg', 'That’s over 1,500 km in one shift. Check the numbers.', true);
-  data.shifts.push({ id: Date.now().toString(36), date: date, start: start, end: end, note: note });
-  sortShifts();
-  if (!save()) return;
-  usagePing();
-  flash('shift-msg', 'Saved: ' + fmt(end - start) + ' business km.', false);
+  if (!$('s-start').value || start < 0) return flash('shift-msg', 'Enter your start odometer reading.', true);
+  if ($('s-end').value) {
+    var err = shiftError(start, end);
+    if (err) return flash('shift-msg', err, true);
+    if (!addShift(date, start, end, note)) return;
+    flash('log-msg', '', false);
+    flash('shift-msg', 'Saved: ' + fmt(end - start) + ' business km.', false);
+  } else { // start only: keep it until the driver adds the end reading
+    data.open = { date: date, start: start, note: note, shift: true };
+    if (!save()) { data.open = null; return; }
+    flash('shift-msg', '', false);
+    flash('log-msg', 'Start saved: ' + fmt(start) + ' km on ' + niceDate(date) + '.', false);
+  }
   $('s-start').value = ''; $('s-end').value = ''; $('s-note').value = '';
-  $('s-start').placeholder = 'Last end: ' + end;
-  $('year').dataset.pick = date.slice(0, 4);
+  render();
+});
+
+/* ===== First visit: one reading starts the log ===== */
+function niceDate(d) { return MONTHS[Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8)) + ', ' + d.slice(0, 4); }
+function isNew() {
+  return !data.shifts.length && !data.open && !Object.keys(data.odo).some(function (y) { return data.odo[y].start != null || data.odo[y].latest != null; });
+}
+$('q-date').value = today(); $('q-date').max = today();
+$('q-date').addEventListener('click', function () { try { this.showPicker(); } catch (e) {} }); // open the calendar from anywhere in the box
+$('quick-form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var date = $('q-date').value, km = Number($('q-odo').value);
+  if (!date) return flash('quick-msg', 'Pick a date.', true);
+  if (date > today()) return flash('quick-msg', 'Pick today or an earlier date.', true);
+  if (!(km > 0)) return flash('quick-msg', 'Enter the number on your dash, in km.', true);
+  var y = date.slice(0, 4);
+  data.odo[y] = data.odo[y] || {};
+  data.odo[y].start = km;
+  data.open = { date: date, start: km, note: '' };
+  if (!save()) { data = load(); return flash('quick-msg', 'Your browser won’t let this page save (private browsing?). Open it in a normal window.', true); }
+  usagePing('start'); usagePing('odo'); // counts that a reading was entered, never the number
+  flash('log-msg', 'Saved: ' + fmt(km) + ' km on ' + niceDate(date) + '. Your log is started.', false);
+  $('year').dataset.pick = y;
+  render();
+  $('log-msg').scrollIntoView({ block: 'center' });
+});
+$('finish-form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var o = data.open; if (!o) { render(); return; }
+  if (!$('f-end').value) return flash('finish-msg', 'Enter your end reading, in km.', true);
+  var end = Number($('f-end').value), err = shiftError(o.start, end);
+  if (err) return flash('finish-msg', err, true);
+  if (!addShift(o.date, o.start, end, o.note)) return flash('finish-msg', 'That didn’t save. Please try again.', true);
+  $('f-end').value = ''; flash('finish-msg', '', true);
+  flash('log-msg', 'Shift saved: ' + fmt(end - o.start) + ' business km on ' + niceDate(o.date) + '.', false);
+  render();
+});
+$('finish-skip').addEventListener('click', function () {
+  data.open = null; save();
+  $('f-end').value = ''; flash('finish-msg', '', true); flash('log-msg', '', false);
   render();
 });
 
 /* ===== Usage counter: one anonymous ping per phone when a driver logs their 1st shift, again at their 5th,
-   and when they first enter an odometer reading for the year.
-   Shows up in rtk_visits as page 'tracker-shift1' / 'tracker-shift5' / 'tracker-odo'. No personal data, no km figures.
+   when they first enter an odometer reading for the year, and when they save a first reading in the box at the top.
+   Shows up in rtk_visits as page 'tracker-shift1' / 'tracker-shift5' / 'tracker-odo' / 'tracker-start'. No personal data, no km figures.
    Skipped on your own devices (?owner=1) and for bots. ===== */
 function usagePing(event) {
   try {
@@ -372,6 +467,7 @@ function render() {
   // year picker: this year plus any year with shifts
   var years = {}; years[String(new Date().getFullYear())] = 1;
   data.shifts.forEach(function (s) { years[s.date.slice(0, 4)] = 1; });
+  Object.keys(data.odo).forEach(function (y) { if (data.odo[y].start != null) years[y] = 1; });
   var list = Object.keys(years).sort().reverse();
   var pick = $('year').dataset.pick || $('year').value || list[0];
   if (list.indexOf(pick) < 0) pick = list[0];
@@ -423,7 +519,16 @@ function render() {
   }).join('');
 
   // tip, backup nudge, sign-up state
-  $('tip').classList.toggle('hidden', !!data.tipHidden);
+  var fresh = isNew(), open = data.open;
+  $('quick').classList.toggle('hidden', !fresh);
+  $('finish').classList.toggle('hidden', !open);
+  $('log-card').classList.toggle('hidden', fresh || !!open);
+  if (open) {
+    $('finish-title').textContent = open.shift ? 'Finish your shift' : open.date === today() ? 'Driving for work today?' : 'Driving for work that day?';
+    $('finish-info').textContent = 'You started at ' + fmt(open.start) + ' km on ' + niceDate(open.date) + '. Add your end reading after your shift.' + (open.shift ? '' : ' If you’re not driving for work, you’re done for now.');
+    $('finish-skip').textContent = open.shift ? 'Cancel this shift' : 'I wasn’t driving for work';
+  }
+  $('tip').classList.toggle('hidden', fresh || !!data.tipHidden);
   var lastShift = data.shifts.length ? data.shifts[data.shifts.length - 1] : null;
   if (lastShift && !$('s-start').placeholder) $('s-start').placeholder = 'Last end: ' + lastShift.end;
   var month = 30 * 864e5, now = Date.now();

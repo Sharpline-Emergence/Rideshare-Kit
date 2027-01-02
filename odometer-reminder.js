@@ -11,7 +11,8 @@
 (function () {
   // Arriving from the home page reminder: centre the Jan 1 odometer box so its label is visible
   function showBox() {
-    var box = document.getElementById('o-start');
+    var quick = document.getElementById('quick'); // first visit: the one-number box at the top of the log
+    var box = document.getElementById(quick && !quick.classList.contains('hidden') ? 'q-odo' : 'o-start');
     if (box) { box.scrollIntoView({ block: 'center' }); box.focus({ preventScroll: true }); }
   }
   if (location.hash === '#o-start') window.addEventListener('load', function () { setTimeout(showBox, 50); });
@@ -31,6 +32,8 @@
     try {
       if (isJan) {
         if (localStorage.getItem(KEY)) return;
+        var first = document.getElementById('quick');
+        if (first && !first.classList.contains('hidden')) return; // the page is already asking for the reading
         var log = JSON.parse(localStorage.getItem('rtk_mileage_v1') || 'null');
         if (log && log.odo && log.odo['2027'] && log.odo['2027'].start != null) return;
       } else {
